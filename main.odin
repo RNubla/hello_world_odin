@@ -3,17 +3,34 @@ package triangle
 import "core:fmt"
 
 main :: proc() {
+
+	triangle := Triangle {
+		sideA = 0.0,
+		sideB = 0.0,
+		sideC = 0.0,
+	}
+
 	for {
 		fmt.println("===Main Menu===")
 		fmt.println("1) Calculate Hypotenuse")
+		fmt.println("2) Calculate Missing Angle")
+		fmt.println("3) New Triangle")
 		fmt.println("q) Quit")
 
 		choice := get_raw_input("Select an Option: ")
 
 		switch choice {
 		case "1":
-			calculate_hypotenuse()
-
+			calculate_hypotenuse(&triangle)
+		case "2":
+			calculate_missing_angle(triangle)
+		case "3":
+			triangle = Triangle {
+				sideA = 0,
+				sideB = 0,
+				sideC = 0,
+			}
+			fmt.println("---new triangle ready---")
 		case "q", "Q", "quit", "exit":
 			fmt.println("Goodbye!")
 			return
