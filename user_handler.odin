@@ -5,32 +5,24 @@ import "core:os"
 import "core:strconv"
 import "core:strings"
 
-get_user_number :: proc(prompt: string) -> f64 {
-	// 1. Create a dynamic buffer to hold the typed characters temporarily
+get_raw_input :: proc(prompt: string) -> string {
 	buffer: [128]u8
 
 	fmt.print(prompt)
 
 	// read char from standard console inputs stream
 	bytes_read, err := os.read(os.stdin, buffer[:])
-	if (err != nil) {
-		fmt.println("Error reading keyboard input")
-		return 0.0
+	if err != nil do return ""
+	return strings.clone(strings.trim_space(string(buffer[:bytes_read])))
+}
+
+get_valid_number :: proc(prompt: string) -> f64 {
+	for {
+		input := get_raw_input(prompt)
+		val, ok := strconv.parse_f64(input)
+		if ok && val > 0 {
+			return val
+		}
+		fmt.printf("⚠️ Invalid input! Please Enter Positive numbers")
 	}
-
-	// convert the byte buffer into odin string
-	input_text := string(buffer[:bytes_read])
-
-	// 4. Strip invisible trailing characters (like the Enter/Return key newline)
-	clean_text := strings.trim_space(input_text)
-
-	// 5. Parse the text string ("3.14") into a real float number (3.14)
-	value, success := strconv.parse_f64(clean_text)
-
-	if !success {
-		fmt.println("⚠️ Invalid input! Defaulting to 0.0")
-		return 0.0
-	}
-
-	return value
 }
